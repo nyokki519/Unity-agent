@@ -16,7 +16,7 @@ def metrics(row):
 def compare_metrics(current,previous):
     if current is None or previous is None:return None
     c,p=metrics(current),metrics(previous)
-    return {'clicksDelta':c['clicks']-p['clicks'],'clicksPct':((c['clicks']-p['clicks'])/p['clicks']*100) if p['clicks'] else None,'impressionsDelta':c['impressions']-p['impressions'],'ctrPoints':(c['ctr']-p['ctr'])*100,'positionImprovement':p['position']-c['position']}
+    return {'clicksDelta':c['clicks']-p['clicks'],'clicksPct':((c['clicks']-p['clicks'])/p['clicks']*100) if p['clicks'] else None,'impressionsDelta':c['impressions']-p['impressions'],'ctrPoints':(c['ctr']-p['ctr'])*100 if c['impressions'] and p['impressions'] else None,'positionImprovement':p['position']-c['position'] if c['impressions'] and p['impressions'] else None}
 
 def opportunities(pages,queries):
     tasks=[]

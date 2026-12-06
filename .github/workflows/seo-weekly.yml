@@ -104,6 +104,8 @@ jobs:
             git commit -m 'chore(seo): persist sanitized observation and decision ledger'
             git push origin HEAD:main
           fi
+      - name: Draft Instagram captions from upcoming public events
+        run: python -m seo_growth.instagram_drafts
       - name: Upload weekly report (search queries redacted)
         if: always()
         uses: actions/upload-artifact@v4
@@ -112,4 +114,5 @@ jobs:
           path: |
             out/
             state/ledger.json
+            instagram-drafts.md
           retention-days: 90

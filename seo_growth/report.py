@@ -70,7 +70,9 @@ def markdown(r):
         lines.extend(['| 指標 | 今期 | 前期 |','|---|---:|---:|'])
         for key,label in [('clicks','クリック'),('impressions','表示回数'),('ctr','CTR'),('position','平均掲載順位')]:
             a,b=r['current'][key],r['previous'][key]
-            lines.append(f"| {label} | {a:.3f} | {b:.3f} |")
+            current_value = f"{a:.3f}" if key not in ('ctr','position') or r['current']['impressions'] else '—'
+            previous_value = f"{b:.3f}" if key not in ('ctr','position') or r['previous']['impressions'] else '—'
+            lines.append(f"| {label} | {current_value} | {previous_value} |")
         lines.append('CTRは0〜1の比率。順位は低い数値ほど上位です。集計値はクエリ一覧の合算ではありません。')
         lines.append('\n比較: '+text(json.dumps(r['comparison'],ensure_ascii=False)))
     lines.append('\n## 伸びた検索キーワード')
@@ -83,6 +85,17 @@ def markdown(r):
     lines.append('\n## インデックス監視')
     for c in r['indexChecks']:lines.append(f"- {text(c['url'])}: {text(c.get('verdict','unknown'))} / {text(c.get('coverageState') or c['status'])}")
     if not r['indexChecks']:lines.append('未取得。HTTP 200だけでインデックス済みとは判定しません。')
+    lines.append('\n## サイトマップ')
+    sitemaps = r.get('sitemaps', {}).get('sitemap', [])
+    sitemap = next((item for item in sitemaps if item.get('path') == r['siteUrl']+'sitemap.xml'), None)
+    if sitemap:
+        if sitemap.get('isPending') is True:
+            lines.append('Search Consoleで処理待ちです。')
+        if sitemap.get('lastDownloaded'):
+            lines.append('最終取得 '+text(sitemap['lastDownloaded']))
+        lines.append('エラー '+text(sitemap.get('errors', '未取得'))+' 件 · 警告 '+text(sitemap.get('warnings','未取得'))+' 件')
+    else:
+        lines.append('Search Consoleからサイトマップの状態を取得できていません。')
     lines.append('\n## 公開サイトの技術チェック')
     for c in r['publicChecks']:lines.append(f"- {text(c['url'])}: {c['status']} / HTTP {c.get('httpStatus')} / {text(', '.join(c['issues']) or '指摘なし')}")
     lines.append('\n## 施策履歴と効果観察')

@@ -1,0 +1,21 @@
+name: Submit Unity sitemap
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: unity-sitemap-submit
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Verify published pages and submit sitemap to Search Console
+        run: python -m seo_growth.submit_sitemap
+        env:
+          GSC_CREDENTIALS_JSON: ${{ secrets.GSC_CREDENTIALS_JSON }}
