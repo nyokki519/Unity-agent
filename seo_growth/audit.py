@@ -34,19 +34,21 @@ def fetch(url,max_bytes=2_000_000):
 
 def audit_site(site_url,fetcher=fetch):
     checks=[]
-    for path in ('','cafe-community/','sitemap.xml','robots.txt','googledd387772a63fca83.html'):
+    for path in ('','cafe-community/','events/','sitemap.xml','robots.txt','googledd387772a63fca83.html'):
         url=urljoin(site_url,path)
         try:
             status,headers,text=fetcher(url)
-            if path in ('','cafe-community/'):
+            if path in ('','cafe-community/','events/'):
                 c=inspect_html(text,url,headers,status)
                 if status!=200:c['issues'].append('http_not_200')
+                if c['canonical'] and c['canonical']!=url:c['issues'].append('canonical_mismatch')
             else:
                 c={'url':url,'status':'available','httpStatus':status,'issues':[] if status==200 else ['http_not_200']}
                 if path=='sitemap.xml' and status==200:
                     try:
                         doc=ET.fromstring(text);c['urls']=[x.text for x in doc.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-                        if site_url not in c['urls']:c['issues'].append('homepage_missing_from_sitemap')
+                        expected={site_url,urljoin(site_url,'cafe-community/'),urljoin(site_url,'events/')}
+                        if not expected.issubset(c['urls']):c['issues'].append('published_pages_missing_from_sitemap')
                     except ET.ParseError:c['issues'].append('invalid_sitemap_xml')
                 if path=='robots.txt' and status==200:c['note']='Project-path robots is informational; crawlers read origin-root /robots.txt.'
                 if path.startswith('google') and status==200 and text.strip()!='google-site-verification: '+path:c['issues'].append('verification_mismatch')
