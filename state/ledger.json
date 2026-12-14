@@ -83,6 +83,10 @@
     [
       "2026-12-03-f9e1f344552f",
       "{\"id\": \"2026-12-03-f9e1f344552f\", \"period\": {\"start\": \"2026-11-27\", \"end\": \"2026-12-03\"}, \"current\": {\"clicks\": 0, \"impressions\": 0, \"ctr\": 0, \"position\": 0}, \"previous\": {\"clicks\": 0, \"impressions\": 2, \"ctr\": 0, \"position\": 5}, \"gscStatus\": \"available\"}"
+    ],
+    [
+      "2026-12-11-ef90ce05111c",
+      "{\"id\": \"2026-12-11-ef90ce05111c\", \"period\": {\"start\": \"2026-12-05\", \"end\": \"2026-12-11\"}, \"current\": {\"clicks\": 0, \"impressions\": 0, \"ctr\": 0, \"position\": 0}, \"previous\": {\"clicks\": 0, \"impressions\": 0, \"ctr\": 0, \"position\": 0}, \"gscStatus\": \"available\"}"
     ]
   ]
 }
